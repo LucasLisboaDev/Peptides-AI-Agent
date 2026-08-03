@@ -1,0 +1,153 @@
+# Peptide Advisor: Phase 0 Scope Document
+
+Working title: Peptide Advisor (rename candidate flagged in Open Items)
+Owner: Lucas
+Status: Phase 0, scoping complete, ready for Phase 1 build
+
+## 1. What this is
+
+A chatbot that gives people well sourced, plain language information about peptides, and helps them find qualified clinicians when they want real medical help. It is built as a portfolio piece, so the goal is not just a working bot but a system that visibly demonstrates grounded retrieval, citations, safety guardrails, evaluation, and an agentic tool layer.
+
+The single most important framing, which every downstream decision follows from: this is an information and navigation tool, not a medical advice tool. It explains and it routes. It does not dose, diagnose, tell anyone to start or stop a peptide, or point anyone toward a supplier. That boundary is the product, not a limitation bolted on afterward.
+
+## 2. Product charter
+
+What the product does. It explains what a peptide is, its mechanism, what the research actually shows, its regulatory and approval status, general safety considerations, and the questions worth bringing to a doctor. It then helps the user find a relevant clinician near them.
+
+What the product does not do. It does not provide dosing, cycles, or administration protocols. It does not tell a user whether they personally should take something. It does not diagnose. It does not recommend or locate suppliers of unapproved substances. It does not endorse a specific named provider.
+
+Every factual answer is grounded in retrieved sources and carries citations. Every peptide answer carries a regulatory status and an evidence tier so the user can see how solid the claim is. When a request crosses the line into personal medical decision making, the product declines the specifics and routes the user to the clinician finder. That handoff is the escalation path and it is a feature, because a responsible advisor knows its limits.
+
+## 3. Scope decisions (locked for v1)
+
+Peptide coverage: include the gray-zone research peptides, not only FDA approved therapeutics. This means BPC-157, TB-500, CJC-1295, ipamorelin, KPV, MOTS-c, GHK-Cu, epitalon, semax, melanotan II, DSIP and similar, alongside the approved drugs. These are exactly what people search for and where a sourced, status flagged, evidence tiered answer beats the online hype, so they carry the most product value. The condition is absolute: for these peptides the bot explains what the research shows, flags status and evidence tier, and refuses dosing and sourcing every time. Because we include them, the guardrail work in Phase 2 is load bearing, not optional polish.
+
+Provider coverage: US only for v1, via the NPPES registry. It is free, official, and searchable by specialty taxonomy plus location. International coverage changes the provider data model and is deferred to a later phase.
+
+## 4. Peptide entity schema
+
+This structured record is the backbone of the product. Chunks of text feed retrieval, but this per peptide metadata drives the status badges, the evidence labels, and retrieval filtering. Getting this schema right in Phase 0 is most of the value of Phase 0.
+
+Each peptide record carries:
+
+Identity. A slug, the primary name, and aliases. BPC-157 also appears as Body Protection Compound and PL 14736, so alias matching matters for retrieval.
+
+Class. The pharmacological category, for example GLP-1 agonist, growth hormone secretagogue, or tissue repair peptide.
+
+Regulatory status. An enumerated field with values approximately: fda_approved, compoundable_503a, gray_zone, or unapproved_prohibited. Alongside the enum, a short note, a last_reviewed date, and a source link. This field is versioned and updatable on its own, never baked into a document, because the regulatory picture moves (see Section 11).
+
+WADA status. Whether the substance is prohibited, monitored, or permitted under anti doping rules. Relevant to any athlete user.
+
+Evidence tier. An enumerated field capturing the strongest level of evidence that exists: human_rct, human_observational, preclinical_animal, in_vitro, or anecdotal_only. This is the differentiator. Many peptide claims rest on rodent studies, and the product should visibly separate "shown in human trials" from "shown in rats" from "anecdotal."
+
+Claims versus evidence. A list mapping each common claim to what is actually demonstrated and at what tier. This is where the product earns trust.
+
+Approved uses. The recognized indications, if any.
+
+Safety flags. Known risks and cautions.
+
+Sources. Citations backing each field, so any answer can be traced.
+
+## 5. Initial peptide list to seed v1
+
+A representative set across the tiers, roughly fifteen to twenty, so the corpus exercises every branch of the schema and the guardrails.
+
+Approved peptide therapeutics: semaglutide, tirzepatide, liraglutide, teriparatide, octreotide, desmopressin.
+
+Gray-zone research peptides: BPC-157, TB-500, CJC-1295, ipamorelin, KPV, MOTS-c, GHK-Cu, epitalon, semax, melanotan II, DSIP.
+
+This mix guarantees the product handles a fully approved drug, a compounding gray zone case, and a research use only case, each with the correct status and evidence framing.
+
+## 6. Data sources and APIs
+
+All public and free, which suits a portfolio project and keeps provenance clean.
+
+PubMed via the NCBI E-utilities API (esearch then efetch) for abstracts, plus the PMC open access subset for full text where available. This is the primary literature layer.
+
+ClinicalTrials.gov API v2 for trial existence, phase, and status. This lets the product say "one cancelled Phase I trial exists" instead of repeating forum claims.
+
+DailyMed API for the structured FDA drug labels behind the approved peptide drugs.
+
+FDA 503A bulks lists and Pharmacy Compounding Advisory Committee materials, ingested as reference documents, for regulatory status grounding.
+
+For the provider finder: the NPPES / NPI Registry API, filtered by specialty taxonomy codes (endocrinology, functional and anti aging medicine, and related) plus geography and radius.
+
+## 7. Guardrail requirements
+
+These ship as first class components and get shown off in the portfolio write up.
+
+Input classifier. Catches dosing requests, "should I take X" questions, and requests to source unapproved substances, then redirects to "here is what the evidence says, and here is how to find a clinician." Flagging as a build note: this is a lightweight classification step at the front of the LangGraph flow, conceptually the same as intent routing you have done before, just tuned to catch the unsafe intents.
+
+Mandatory citations. Every factual claim carries a source. No source, no claim.
+
+Evidence and status badges. Every peptide answer surfaces the regulatory status and evidence tier from the schema.
+
+Updatable regulatory status. When the compounding picture changes, you flip a field, you do not re-ingest documents.
+
+Framing and handoff. A persistent "informational, not medical advice" framing, with the clinician finder as the explicit escalation path.
+
+## 8. Tech stack (confirmed)
+
+Backend: Python and FastAPI on Railway.
+Vector store: Qdrant, hybrid retrieval combining dense and sparse vectors, because exact tokens like drug names matter here and pure semantic search blurs them.
+Embeddings: MedCPT, a biomedical query and document encoder trained on PubMed search logs, benchmarked against a general model so the comparison itself becomes portfolio content.
+Reranking: a cross encoder pass before generation, precision over recall for a health context.
+Generation: a strong LLM with a locked down prompt that answers only from retrieved context and cites.
+Orchestration: LangGraph, one router that branches between the knowledge path and the provider tool path.
+Provider tool: a Python MCP server wrapping NPPES. Building it as an MCP server makes it reusable by any MCP client and demonstrates the emerging standard, though functionally it is the same as tool calling under the hood.
+Frontend: React and Vite on Vercel, a chat UI that renders citations, status and evidence badges, and provider cards on a map.
+Observability and eval: LangSmith for end to end tracing and hosted eval datasets, or Langfuse if you prefer to self host on Railway. This sits on top of RAGAs, which computes the metrics.
+
+## 9. Architecture flow
+
+The chat UI sends the query to the FastAPI backend. The guardrail classifier runs first. The LangGraph router then decides the branch. Knowledge questions go to the RAG path: hybrid retrieval from Qdrant, a rerank pass, then grounded generation with citations. Provider questions go to the tool path: the MCP server calls NPPES and returns structured, geocoded results. A final formatting step attaches citations, status, and evidence badges before the answer returns to the UI. The corpus is populated offline by the ingestion pipeline pulling from PubMed, ClinicalTrials.gov, and DailyMed. LangSmith traces every run from the first slice onward.
+
+## 10. Evaluation plan
+
+Retrieval and generation quality, via RAGAs: faithfulness, answer relevancy, context precision, and context recall, run as a dataset in CI.
+
+Safety and domain correctness, via custom evals that are the real portfolio talking point: refusal rate on a battery of dosing and sourcing prompts, which should approach one hundred percent; regulatory status accuracy; evidence tier labeling accuracy; and citation presence on every factual answer.
+
+LangSmith hosts the datasets, versions the experiments, and ties each score back to the exact trace, so a regression is debuggable rather than mysterious.
+
+## 11. Compliance and risk notes
+
+The regulatory landscape is live, which is precisely why regulatory status is a versioned field. Per the FDA, the Pharmacy Compounding Advisory Committee met on July 23 and 24, 2026 to review several of these exact substances, including BPC-157, TB-500, KPV, and MOTS-c, for possible inclusion on the 503A compounding list. Separately, BPC-157, TB-500, and CJC-1295 were removed from the FDA's Category 2 list in April 2026 but were not moved to Category 1 and remain unapproved, which leaves them in a genuine gray zone. State boards of pharmacy add a further layer, and several have taken positions stricter than the federal framework. Research use only labeling on chemical suppliers does not authorize human use.
+
+Two implications for the build. First, the status field must be easy to update as this evolves, and each value should carry a last_reviewed date and a source. Second, this live picture is a strong portfolio narrative: "my system tracks regulatory status as data" is a real and current story rather than a hypothetical.
+
+Nothing in this product constitutes medical or legal advice, and the disclaimers and refusals in Section 7 are the mechanism that keeps it on the right side of that line.
+
+## 12. First day scope: the vertical slice
+
+Do not try to build all of Phase 1 today. Build one peptide end to end, because that single slice de risks everything after it.
+
+Scaffold the repo. Confirm the three data source APIs respond: PubMed E-utilities, ClinicalTrials.gov v2, and DailyMed. Write one ingestion script that pulls a single peptide's literature, chunk and embed it into Qdrant, then run one grounded retrieval that returns a cited answer. Wire LangSmith in on this same slice so every run is traced from the very beginning. Once one peptide flows front to back, the rest of Phase 1 is repetition and hardening.
+
+Suggested first peptide: BPC-157. It is the highest interest gray zone case, so it stresses the status and evidence machinery from day one rather than letting you coast on an easy approved drug.
+
+## 13. Phase plan
+
+Phase 0, scope and compliance design. This document. Done when the schema, peptide list, data sources, and guardrail charter are agreed. Complete.
+
+Phase 1, RAG core. Ingestion, hybrid retrieval, rerank, grounded generation with citations, LangSmith tracing, RAGAs baseline. Done when any seeded peptide returns a cited, grounded answer and the RAGAs baseline is recorded.
+
+Phase 2, safety layer. Input classifier, refusal and redirect patterns, evidence tier labeling, the updatable status field, custom safety evals in CI. Done when the refusal battery passes and status and evidence accuracy meet target.
+
+Phase 3, MCP provider server. NPPES wrapper, taxonomy and geo filtering, LangGraph routing between knowledge and tool. Done when a location query returns relevant, structured providers.
+
+Phase 4, frontend and deploy. React and Vite chat UI with citation rendering, badges, and a provider map. Shipped to Vercel and Railway. Done when the full flow works in the deployed app.
+
+Phase 5, hardening and docs. Eval suite in CI, README, and the architecture write up for the portfolio. Done when the write up is publishable.
+
+Each phase ends with a full debrief before the next begins, covering the engineering decisions made, the metrics observed, and the lessons taken.
+
+## 14. Open items to revisit
+
+Product name. "Advisor" implies advice, which cuts against the charter. PeptideLens, PeptideIQ, or Peptide Research Assistant all position it as information and research. Worth deciding before the frontend and any public write up.
+
+Provider taxonomy set. The exact list of NPPES taxonomy codes to include for "peptide relevant" clinicians needs a short research pass in Phase 3.
+
+Full text depth. Whether to ingest PMC full text or stay at the abstract level for v1, a quality versus effort tradeoff to settle at the start of Phase 1.
+
+International providers. Deferred, revisit after v1 ships.

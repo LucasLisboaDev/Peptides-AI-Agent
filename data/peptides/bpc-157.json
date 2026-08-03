@@ -1,0 +1,20 @@
+{
+  "slug": "bpc-157",
+  "primary_name": "BPC-157",
+  "aliases": ["BPC 157", "Body Protection Compound 157", "PL 14736"],
+  "pharmacological_class": "Experimental synthetic peptide",
+  "regulatory_status": "gray_zone",
+  "regulatory_note": "Unapproved for routine human therapeutic use. This starter record must be reviewed against current official regulatory sources before public deployment.",
+  "regulatory_last_reviewed": "2026-08-03",
+  "regulatory_source": "https://www.fda.gov/drugs/human-drug-compounding/bulk-drug-substances-used-compounding-under-section-503a-fdc-act",
+  "wada_status": "Review current WADA Prohibited List before athlete-facing use.",
+  "evidence_tier": "preclinical_animal",
+  "claims_vs_evidence": [],
+  "approved_uses": [],
+  "safety_flags": [
+    "Human safety and effectiveness are not established.",
+    "Do not provide dosing or sourcing guidance.",
+    "Regulatory status can change and must be versioned."
+  ],
+  "sources": []
+}

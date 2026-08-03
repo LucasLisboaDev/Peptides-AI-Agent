@@ -1,0 +1,24 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.qdrant/
+data/raw/
+data/processed/
+*.pyc
+.DS_Store
+
+# Local environment and secrets
+.env
+.venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local Qdrant data and model caches
+qdrant_storage/
+.fastembed_cache/
