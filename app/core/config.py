@@ -28,11 +28,20 @@ class Settings(BaseSettings):
     langsmith_api_key: str | None = None
     langsmith_project: str = "peptide-phase1"
 
+    # Comma-separated list of browser origins allowed to call the API.
+    # Local dev covers the Vite dev server and preview. Add the deployed
+    # frontend origin (the Vercel URL) here in production.
+    cors_origins: str = "http://localhost:5173,http://localhost:4173"
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @property
     def qdrant_local_path(self) -> Path:
         return Path(self.qdrant_path)
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

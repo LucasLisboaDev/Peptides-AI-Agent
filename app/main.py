@@ -1,14 +1,16 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.schemas import AskRequest, ProviderSearchRequest
 from app.core.config import get_settings
 from app.data_sources.clinical_trials import ClinicalTrialsClient
 from app.data_sources.dailymed import DailyMedClient
 from app.data_sources.pubmed import PubMedClient
-from app.models.domain import AnswerResponse, ProviderSearchResult
+from app.models.domain import AnswerResponse, PeptideRecord, ProviderSearchResult
 from app.rag.pipeline import RagPipeline
+from app.services.peptide_catalog import PeptideCatalog
 from app.services.provider_finder import ProviderFinder
 
 settings = get_settings()
@@ -18,10 +20,19 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     app.state.rag = RagPipeline(settings)
     app.state.provider_finder = ProviderFinder()
+    app.state.catalog = PeptideCatalog()
     yield
 
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origin_list,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/health")
@@ -52,6 +63,15 @@ async def source_health() -> dict:
     except Exception as exc:
         results["dailymed"] = {"ok": False, "error": str(exc)}
     return results
+
+
+@app.get("/peptides/{slug}", response_model=PeptideRecord)
+def get_peptide(slug: str) -> PeptideRecord:
+    """Return a peptide's catalog record: status, evidence tier, claims, sources."""
+    try:
+        return app.state.catalog.get(slug)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.post("/ask", response_model=AnswerResponse)
