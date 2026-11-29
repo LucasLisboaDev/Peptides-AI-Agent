@@ -1,0 +1,48 @@
+{
+  "slug": "tb-500",
+  "primary_name": "TB-500",
+  "aliases": ["TB500", "Thymosin Beta-4 Fragment", "TB4 Fragment", "Ac-LKKTETQ"],
+  "pharmacological_class": "Synthetic peptide fragment (residues 17-23 of thymosin beta-4)",
+  "regulatory_status": "gray_zone",
+  "regulatory_note": "Not FDA approved for any use and not a lawful dietary supplement ingredient. Placed on the FDA 503A Category 2 bulk substances list, then removed from Category 2 in April 2026 without being added to Category 1, and reviewed at the July 2026 Pharmacy Compounding Advisory Committee meeting. It remains unapproved and in a regulatory gray zone. Confirm against current FDA sources before public deployment.",
+  "regulatory_last_reviewed": "2026-11-29",
+  "regulatory_source": "https://www.fda.gov/advisory-committees/advisory-committee-calendar/july-23-24-2026-meeting-pharmacy-compounding-advisory-committee-07232026",
+  "wada_status": "Prohibited at all times under WADA category S0 (non-approved substances). Confirm against the current WADA Prohibited List before athlete-facing use.",
+  "evidence_tier": "preclinical_animal",
+  "claims_vs_evidence": [
+    {
+      "claim": "Speeds healing of muscle, tendon, and other injuries",
+      "demonstrated": "Most evidence is from animal and laboratory studies of the parent protein thymosin beta-4, not TB-500 itself. There are no completed controlled human trials of TB-500 for injury healing.",
+      "evidence_tier": "preclinical_animal",
+      "source_ids": ["bscg-tb500"]
+    },
+    {
+      "claim": "Promotes blood vessel growth and tissue repair",
+      "demonstrated": "Shown for thymosin beta-4 in rodent models of wound healing and angiogenesis. One 2024 study reported TB-500 itself did not enhance wound healing while a metabolite did.",
+      "evidence_tier": "preclinical_animal",
+      "source_ids": ["bscg-tb500"]
+    },
+    {
+      "claim": "Is safe and well tolerated",
+      "demonstrated": "No peer-reviewed studies have specifically assessed TB-500 clinical safety. Small-cohort reports suggest tolerability but no large or long-term human safety data exist.",
+      "evidence_tier": "anecdotal_only",
+      "source_ids": ["bscg-tb500"]
+    }
+  ],
+  "approved_uses": [],
+  "safety_flags": [
+    "Human safety and effectiveness are not established.",
+    "No completed controlled human trials of TB-500 itself.",
+    "Prohibited in sport under the WADA S0 category.",
+    "Do not provide dosing or sourcing guidance.",
+    "Regulatory status can change and must be versioned."
+  ],
+  "sources": [
+    {
+      "title": "TB-500: Status, Risks, and Bans in Sport and Military (BSCG)",
+      "url": "https://www.bscg.org/blogs/single/tb-500-status-risks-and-bans-in-sport-and-military",
+      "source_type": "reference",
+      "external_id": "bscg-tb500"
+    }
+  ]
+}

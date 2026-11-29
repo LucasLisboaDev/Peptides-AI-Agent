@@ -1,0 +1,48 @@
+{
+  "slug": "cjc-1295",
+  "primary_name": "CJC-1295",
+  "aliases": ["CJC-1295 with DAC", "DAC:GRF", "CJC1295"],
+  "pharmacological_class": "Synthetic growth hormone-releasing hormone (GHRH) analog / growth hormone secretagogue",
+  "regulatory_status": "gray_zone",
+  "regulatory_note": "Not FDA approved. Reached Phase II clinical trials, which were discontinued after a trial participant died; the attending physician attributed the death most likely to pre-existing coronary artery disease rather than the drug, and research was halted as a precaution. Removed from the FDA 503A Category 2 list in April 2026 without being added to Category 1, so it remains unapproved and in a regulatory gray zone. Confirm against current FDA sources before public deployment.",
+  "regulatory_last_reviewed": "2026-11-29",
+  "regulatory_source": "https://www.fda.gov/drugs/human-drug-compounding/bulk-drug-substances-used-compounding-under-section-503a-fdc-act",
+  "wada_status": "Prohibited at all times as a peptide hormone / growth factor (WADA category S2). Confirm against the current WADA Prohibited List before athlete-facing use.",
+  "evidence_tier": "human_observational",
+  "claims_vs_evidence": [
+    {
+      "claim": "Raises growth hormone and IGF-1 levels",
+      "demonstrated": "Early human pharmacokinetic studies measured several-fold increases in GH and IGF-1 lasting days after a single injection. This is biomarker data, not evidence of a clinical health benefit.",
+      "evidence_tier": "human_observational",
+      "source_ids": ["wiki-cjc1295"]
+    },
+    {
+      "claim": "Builds muscle, burns fat, and slows aging",
+      "demonstrated": "No completed trials establish these outcomes in humans. Development was discontinued before efficacy for any therapeutic use was shown.",
+      "evidence_tier": "anecdotal_only",
+      "source_ids": ["wiki-cjc1295"]
+    },
+    {
+      "claim": "Is safe for general use",
+      "demonstrated": "Human safety is not established. A death occurred during clinical development, and although attributed to pre-existing disease, trials were stopped as a precaution.",
+      "evidence_tier": "anecdotal_only",
+      "source_ids": ["wiki-cjc1295"]
+    }
+  ],
+  "approved_uses": [],
+  "safety_flags": [
+    "Human safety and effectiveness are not established.",
+    "Clinical development was discontinued; a participant death occurred during trials.",
+    "Prohibited in sport under the WADA S2 category.",
+    "Do not provide dosing or sourcing guidance.",
+    "Regulatory status can change and must be versioned."
+  ],
+  "sources": [
+    {
+      "title": "CJC-1295 (Wikipedia overview of development and trial history)",
+      "url": "https://en.wikipedia.org/wiki/CJC-1295",
+      "source_type": "reference",
+      "external_id": "wiki-cjc1295"
+    }
+  ]
+}

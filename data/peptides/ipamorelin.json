@@ -1,0 +1,48 @@
+{
+  "slug": "ipamorelin",
+  "primary_name": "Ipamorelin",
+  "aliases": ["NNC 26-0161", "Ipamorelin acetate"],
+  "pharmacological_class": "Synthetic pentapeptide, selective ghrelin / growth hormone secretagogue receptor agonist",
+  "regulatory_status": "gray_zone",
+  "regulatory_note": "Not an approved pharmaceutical drug. Originally developed by Novo Nordisk; Helsinn Therapeutics ran a Phase II trial for postoperative ileus that was discontinued because the drug lacked efficacy. Commonly marketed as a research peptide. It remains unapproved and in a regulatory gray zone. Confirm against current FDA sources before public deployment.",
+  "regulatory_last_reviewed": "2026-11-29",
+  "regulatory_source": "https://www.fda.gov/drugs/human-drug-compounding/bulk-drug-substances-used-compounding-under-section-503a-fdc-act",
+  "wada_status": "Prohibited at all times as a peptide hormone / growth factor (WADA category S2). Confirm against the current WADA Prohibited List before athlete-facing use.",
+  "evidence_tier": "human_observational",
+  "claims_vs_evidence": [
+    {
+      "claim": "Increases growth hormone release",
+      "demonstrated": "Shown to raise plasma growth hormone in animal and human studies, selectively, without raising cortisol or prolactin. This is a biomarker effect, not a demonstrated health benefit.",
+      "evidence_tier": "human_observational",
+      "source_ids": ["wiki-ipamorelin"]
+    },
+    {
+      "claim": "Builds muscle and aids recovery and anti-aging",
+      "demonstrated": "Its only Phase II human trial, for postoperative ileus, was discontinued for lack of efficacy. No human trials establish muscle, recovery, or anti-aging benefits.",
+      "evidence_tier": "anecdotal_only",
+      "source_ids": ["wiki-ipamorelin"]
+    },
+    {
+      "claim": "Is cleaner than older growth hormone peptides",
+      "demonstrated": "Studies report it is selective for GH release and does not raise ACTH, cortisol, prolactin, FSH, LH, or TSH, unlike GHRP-2 and GHRP-6. Selectivity is not the same as proven safety.",
+      "evidence_tier": "human_observational",
+      "source_ids": ["wiki-ipamorelin"]
+    }
+  ],
+  "approved_uses": [],
+  "safety_flags": [
+    "Human safety and effectiveness are not established.",
+    "Its only Phase II trial was discontinued for lack of efficacy.",
+    "Prohibited in sport under the WADA S2 category.",
+    "Do not provide dosing or sourcing guidance.",
+    "Regulatory status can change and must be versioned."
+  ],
+  "sources": [
+    {
+      "title": "Ipamorelin (Wikipedia overview of development and pharmacology)",
+      "url": "https://en.wikipedia.org/wiki/Ipamorelin",
+      "source_type": "reference",
+      "external_id": "wiki-ipamorelin"
+    }
+  ]
+}
