@@ -1,107 +1,82 @@
 import { useEffect, useState } from "react";
-import Header from "./components/Header";
-import PeptideSummary from "./components/PeptideSummary";
-import Chat from "./components/Chat";
-import Composer from "./components/Composer";
+import Nav from "./components/Nav";
+import Landing from "./views/Landing";
+import Explore from "./views/Explore";
+import PeptideDetail from "./views/PeptideDetail";
+import LearnChat from "./views/LearnChat";
 import Finder from "./components/Finder";
 import { PEPTIDES } from "./config";
-import { getPeptide, ask } from "./api";
+
+// Lightweight hash router: no extra dependency. Routes look like
+// #/, #/explore, #/peptide/bpc-157, #/learn/bpc-157, #/finder.
+function parseHash() {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  const [view, arg] = raw.split("/");
+  if (!view) return { view: "home" };
+  if (view === "peptide") return { view: "detail", slug: arg };
+  if (view === "learn") return { view: "learn", slug: arg || PEPTIDES[0].slug };
+  if (["explore", "finder"].includes(view)) return { view };
+  return { view: "home" };
+}
 
 export default function App() {
-  const [tab, setTab] = useState("learn"); // "learn" | "finder"
-  const [slug, setSlug] = useState(PEPTIDES[0].slug);
-  const [peptide, setPeptide] = useState(null);
-  const [peptideError, setPeptideError] = useState("");
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [route, setRoute] = useState(parseHash());
 
   useEffect(() => {
-    let active = true;
-    setPeptide(null);
-    setPeptideError("");
-    setMessages([]);
-    setError("");
-    getPeptide(slug)
-      .then((data) => active && setPeptide(data))
-      .catch((e) => active && setPeptideError(e.message));
-    return () => {
-      active = false;
+    const onHash = () => {
+      setRoute(parseHash());
+      window.scrollTo({ top: 0, behavior: "instant" });
     };
-  }, [slug]);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
-  async function handleAsk(question) {
-    setError("");
-    setMessages((prev) => [...prev, { role: "user", content: question }]);
-    setLoading(true);
-    try {
-      const answer = await ask(question, slug);
-      setMessages((prev) => [...prev, { role: "assistant", ...answer }]);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
+  function go(view, arg) {
+    const path =
+      view === "home" ? "#/" :
+      view === "detail" ? `#/peptide/${arg}` :
+      view === "learn" ? `#/learn/${arg || PEPTIDES[0].slug}` :
+      `#/${view}`;
+    window.location.hash = path;
   }
 
-  const started = messages.length > 0;
-  const peptideName = peptide?.primary_name;
+  const { view, slug } = route;
 
   return (
     <div className="app">
-      <div className="column">
-        <Header slug={slug} onSlugChange={setSlug} />
+      <div className="shell">
+        <Nav view={view} onNavigate={(v) => go(v)} />
 
-        <nav className="tabs" aria-label="Sections">
-          <button
-            className={`tab${tab === "learn" ? " is-active" : ""}`}
-            onClick={() => setTab("learn")}
-          >
-            Learn
-          </button>
-          <button
-            className={`tab${tab === "finder" ? " is-active" : ""}`}
-            onClick={() => setTab("finder")}
-          >
-            Find a clinician
-          </button>
-        </nav>
+        {view === "home" ? (
+          <Landing onExplore={() => go("explore")} onFinder={() => go("finder")} />
+        ) : null}
 
-        {tab === "learn" ? (
-          <>
-            <main className="main">
-              {peptideError ? (
-                <div className="alert" role="alert">
-                  <p className="alert__text">{peptideError}</p>
-                </div>
-              ) : null}
+        {view === "explore" ? (
+          <Explore onOpen={(s) => go("detail", s)} />
+        ) : null}
 
-              {started ? (
-                <Chat messages={messages} loading={loading} error={error} />
-              ) : (
-                <>
-                  <PeptideSummary peptide={peptide} onAsk={handleAsk} />
-                  {error ? (
-                    <div className="alert" role="alert">
-                      <p className="alert__text">{error}</p>
-                    </div>
-                  ) : null}
-                </>
-              )}
-            </main>
+        {view === "detail" ? (
+          <PeptideDetail
+            slug={slug}
+            onBack={() => go("explore")}
+            onAsk={(s) => go("learn", s)}
+            onFinder={() => go("finder")}
+          />
+        ) : null}
 
-            <Composer onAsk={handleAsk} loading={loading} peptideName={peptideName} />
-          </>
-        ) : (
-          <main className="main">
-            <Finder />
-          </main>
-        )}
+        {view === "learn" ? (
+          <LearnChat slug={slug} onSlug={(s) => go("learn", s)} />
+        ) : null}
+
+        {view === "finder" ? (
+          <main className="main"><Finder /></main>
+        ) : null}
 
         <footer className="footer">
           <p>
             Educational information, not medical advice. For anything about your own
-            health, talk to a licensed clinician who can evaluate you.
+            health, talk to a licensed clinician who can evaluate you. Photography
+            via Unsplash.
           </p>
         </footer>
       </div>

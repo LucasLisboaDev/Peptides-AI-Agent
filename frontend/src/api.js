@@ -48,3 +48,7 @@ export function searchProviders({ specialty, state, city, postalCode, limit = 20
     }),
   });
 }
+
+export function listPeptides() {
+  return request(`/peptides`, { method: "GET" });
+}
