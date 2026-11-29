@@ -1,6 +1,6 @@
 export default function ProviderCard({ provider, active, onSelect }) {
-  const { name, credential, primary_specialty, address_line, city, state, postal_code, phone, profile_url } =
-    provider;
+  const { name, credential, primary_specialty, address_line, city, state,
+    postal_code, phone, profile_url, distance_miles } = provider;
   const located = provider.latitude != null && provider.longitude != null;
 
   return (
@@ -13,7 +13,11 @@ export default function ProviderCard({ provider, active, onSelect }) {
           {name}
           {credential ? <span className="provcard__cred">{credential}</span> : null}
         </h3>
-        {!located ? <span className="provcard__nomap">Not on map</span> : null}
+        {distance_miles != null ? (
+          <span className="provcard__dist">~{distance_miles} mi</span>
+        ) : !located ? (
+          <span className="provcard__nomap">Not on map</span>
+        ) : null}
       </div>
       {primary_specialty ? <p className="provcard__spec">{primary_specialty}</p> : null}
       <p className="provcard__addr">

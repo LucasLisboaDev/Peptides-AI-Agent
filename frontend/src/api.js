@@ -35,15 +35,15 @@ export function ask(question, peptideSlug) {
   });
 }
 
-export function searchProviders({ specialty, state, city, postalCode, limit = 20 }) {
+export function searchProviders({ specialty, zip, state, city, limit = 5 }) {
   return request(`/providers/search`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       specialty,
-      state,
+      zip_code: zip || null,
+      state: state || null,
       city: city || null,
-      postal_code: postalCode || null,
       limit,
     }),
   });

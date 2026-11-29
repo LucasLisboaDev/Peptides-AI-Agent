@@ -6,8 +6,8 @@ import ProviderCard from "./ProviderCard";
 
 export default function Finder() {
   const [specialty, setSpecialty] = useState(SPECIALTIES[0].value);
-  const [state, setState] = useState("FL");
-  const [city, setCity] = useState("");
+  const [zip, setZip] = useState("");
+  const [state, setState] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -15,11 +15,15 @@ export default function Finder() {
 
   async function submit(e) {
     e.preventDefault();
+    if (!zip && !state) {
+      setError("Enter a ZIP code, or pick a state.");
+      return;
+    }
     setLoading(true);
     setError("");
     setActiveNpi(null);
     try {
-      const data = await searchProviders({ specialty, state, city });
+      const data = await searchProviders({ specialty, zip, state, limit: 5 });
       setResult(data);
     } catch (err) {
       setError(err.message);
@@ -30,6 +34,7 @@ export default function Finder() {
   }
 
   const providers = result?.providers || [];
+  const byZip = Boolean(result?.zip_code);
 
   return (
     <section className="finder">
@@ -52,21 +57,24 @@ export default function Finder() {
           </select>
         </label>
         <label className="field field--sm">
-          <span className="field__label">State</span>
+          <span className="field__label">ZIP code</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            value={zip}
+            onChange={(e) => setZip(e.target.value)}
+            placeholder="33139"
+            maxLength={10}
+          />
+        </label>
+        <label className="field field--sm">
+          <span className="field__label">or State</span>
           <select value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="">Any</option>
             {US_STATES.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
-        </label>
-        <label className="field">
-          <span className="field__label">City (optional)</span>
-          <input
-            type="text"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="e.g. Miami"
-          />
         </label>
         <button className="field__submit" type="submit" disabled={loading}>
           {loading ? "Searching" : "Search"}
@@ -74,16 +82,16 @@ export default function Finder() {
       </form>
 
       {error ? (
-        <div className="alert" role="alert">
-          <p className="alert__text">{error}</p>
-        </div>
+        <div className="alert" role="alert"><p className="alert__text">{error}</p></div>
       ) : null}
 
       {result ? (
         <div className="finder__results">
           <div className="finder__list">
             <p className="finder__count">
-              {result.count} clinician{result.count === 1 ? "" : "s"} found
+              {byZip
+                ? `${result.count} closest near ${result.zip_code}`
+                : `${result.count} clinician${result.count === 1 ? "" : "s"} found`}
             </p>
             <ul className="provlist">
               {providers.map((p) => (
@@ -100,6 +108,7 @@ export default function Finder() {
           <div className="finder__map">
             <ProviderMap
               providers={providers}
+              center={result.center_lat != null ? [result.center_lat, result.center_lng] : null}
               activeNpi={activeNpi}
               onSelect={setActiveNpi}
             />
@@ -107,7 +116,8 @@ export default function Finder() {
         </div>
       ) : (
         <p className="finder__empty">
-          Choose a specialty and location to see licensed clinicians near you.
+          Enter your ZIP code to see the licensed clinicians closest to you, or
+          pick a state to browse more broadly.
         </p>
       )}
     </section>
