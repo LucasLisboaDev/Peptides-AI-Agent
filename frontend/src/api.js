@@ -34,3 +34,17 @@ export function ask(question, peptideSlug) {
     body: JSON.stringify({ question, peptide_slug: peptideSlug }),
   });
 }
+
+export function searchProviders({ specialty, state, city, postalCode, limit = 20 }) {
+  return request(`/providers/search`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      specialty,
+      state,
+      city: city || null,
+      postal_code: postalCode || null,
+      limit,
+    }),
+  });
+}
