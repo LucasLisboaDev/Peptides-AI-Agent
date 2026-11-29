@@ -102,8 +102,10 @@ async def providers_search(request: ProviderSearchRequest) -> ProviderSearchResu
             specialty=request.specialty,
             state=request.state,
             city=request.city,
-            postal_code=request.postal_code,
+            postal_code=request.zip_code,
             limit=request.limit,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Provider lookup failed: {exc}") from exc

@@ -128,6 +128,7 @@ class Provider(BaseModel):
     phone: str | None = None
     latitude: float | None = None
     longitude: float | None = None
+    distance_miles: float | None = None
     profile_url: str = ""
 
 
@@ -136,6 +137,9 @@ class ProviderSearchResult(BaseModel):
     state: str
     city: str | None = None
     count: int = 0
+    center_lat: float | None = None
+    center_lng: float | None = None
+    zip_code: str | None = None
     providers: list[Provider] = Field(default_factory=list)
     disclaimer: str = (
         "This is a directory of licensed clinicians by medical specialty, not an "

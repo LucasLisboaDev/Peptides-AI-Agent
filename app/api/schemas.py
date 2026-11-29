@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models.domain import ClinicianSpecialty
 
@@ -10,7 +10,13 @@ class AskRequest(BaseModel):
 
 class ProviderSearchRequest(BaseModel):
     specialty: ClinicianSpecialty
-    state: str = Field(min_length=2, max_length=2, description="Two-letter US state code, e.g. FL")
+    zip_code: str | None = Field(default=None, max_length=10, description="US ZIP; drives closest-first results")
+    state: str | None = Field(default=None, min_length=2, max_length=2, description="Two-letter US state code")
     city: str | None = Field(default=None, max_length=80)
-    postal_code: str | None = Field(default=None, max_length=10)
-    limit: int = Field(default=20, ge=1, le=200)
+    limit: int = Field(default=5, ge=1, le=50)
+
+    @model_validator(mode="after")
+    def _need_location(self):
+        if not self.zip_code and not self.state:
+            raise ValueError("Provide a ZIP code or a state.")
+        return self
