@@ -13,3 +13,12 @@ class PeptideCatalog:
         if not path.exists():
             raise KeyError(f"Unknown peptide: {slug}")
         return PeptideRecord.model_validate(json.loads(path.read_text()))
+
+    def list_slugs(self) -> list[str]:
+        """All peptide slugs with a catalog record, sorted."""
+        return sorted(p.stem for p in self.data_dir.glob("*.json"))
+
+    def list_all(self) -> list[PeptideRecord]:
+        """Every catalog record, sorted by primary name."""
+        records = [self.get(slug) for slug in self.list_slugs()]
+        return sorted(records, key=lambda r: r.primary_name.lower())

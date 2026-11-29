@@ -65,6 +65,12 @@ async def source_health() -> dict:
     return results
 
 
+@app.get("/peptides", response_model=list[PeptideRecord])
+def list_peptides() -> list[PeptideRecord]:
+    """Return every catalog peptide, for the gallery."""
+    return app.state.catalog.list_all()
+
+
 @app.get("/peptides/{slug}", response_model=PeptideRecord)
 def get_peptide(slug: str) -> PeptideRecord:
     """Return a peptide's catalog record: status, evidence tier, claims, sources."""
