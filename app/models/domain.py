@@ -126,6 +126,8 @@ class Provider(BaseModel):
     state: str = ""
     postal_code: str = ""
     phone: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
     profile_url: str = ""
 
 

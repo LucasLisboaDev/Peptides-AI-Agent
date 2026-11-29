@@ -101,3 +101,18 @@ def test_finder_wraps_results_with_disclaimer():
     assert result.state == "FL"
     assert "not an endorsement" in result.disclaimer
     assert isinstance(result.providers[0], Provider)
+
+
+def test_geocoder_parse_coordinates():
+    from app.data_sources.geocoder import parse_coordinates
+
+    sample = {
+        "result": {
+            "addressMatches": [
+                {"coordinates": {"x": -80.19366, "y": 25.77427}}
+            ]
+        }
+    }
+    assert parse_coordinates(sample) == (25.77427, -80.19366)
+    assert parse_coordinates({"result": {"addressMatches": []}}) is None
+    assert parse_coordinates({}) is None
